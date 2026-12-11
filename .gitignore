@@ -1,0 +1,11 @@
+
+.agents/
+.env
+.env.*
+__pycache__/
+*.pyc
+/detection/data/
+/detection/visualizations/
+*.pth
+*.pt
+*.ckpt

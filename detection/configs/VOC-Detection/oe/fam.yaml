@@ -1,0 +1,61 @@
+_BASE_: "../../Base-RCNN-FPN.yaml"
+MODEL:
+  PIXEL_MEAN: (122.7709383, 116.7460125, 104.09373615000001)
+  PIXEL_STD: (68.5005327, 66.6321579, 70.32316304999999)
+  BACKBONE:
+    NAME: build_cliprn50_fpn_backbone
+    # UNFREEZE: ['layer3','layer4','attnpool']
+  CLIP_IMAGE_ENCODER_NAME: 'RN50'
+
+  META_ARCHITECTURE: "GeneralizedRCNNLogisticFAM" 
+  PROPOSAL_GENERATOR:
+    NAME: "RPN_OE"
+  MASK_ON: False
+
+  # FPN:
+  #     OUT_CHANNELS: {'res2': 256, 'res3': 512, 'res4': 1024, 'res5': 2048+20}
+  ROI_HEADS:
+    NAME: "ROIHeadsLogisticFAM"
+    NUM_CLASSES: 20
+INPUT:
+  MIN_SIZE_TRAIN: (480, 512, 544, 576, 608, 640, 672, 704, 736, 768, 800)
+  MIN_SIZE_TEST: 800
+DATASETS:
+  TRAIN: ('voc_custom_train',)
+  TEST: ('voc_custom_val',)
+  CLASSNAMES: ["person", "bird", "cat", "cow", "dog", "horse", "sheep",
+               "airplane", "bicycle", "boat", "bus", "car", "motorcycle",
+               "train", "bottle", "chair", "dining table", "potted plant",
+               "sofa", "television"]
+AUXI_DATASETS:
+  TRAIN: ('ImageNet1k_Val_NonoverlapOE',)
+  ID_OD_RATIO: 0.5 
+  START_FINETUNE_ITER: 48000
+  NUM_CLASSES: 20
+  BATCH_SIZE_PER_IMAGE: 128
+  POSITIVE_FRACTION: 1
+  SUBSET: 16000
+SELF_TRAINING:
+  NUM_ROUNDS: 5
+  ITERATIONS_PER_ROUND: 12000
+  START_SELF_SPACED : 72000
+  KC_POLICY: 'None'
+  KC_VALUE: 'energy_score'
+  INIT_OE_PORTION: 1.0
+  MIN_OE_PORTION: 0.80
+  OE_PORTION_STEP: 0.05
+  RAW_RESULTS_PATH: 'raw_results_file'
+  FILTERED_RESULTS_PATH: 'filtered_results_file'
+  PSEUDO_LABEL_SAVED_PATH: "ImageNet1k_Val_OE_Pseudo_Label"
+
+SOLVER:
+  IMS_PER_BATCH: 2
+  BASE_LR: 0.0001
+  STEPS: (48000, 96000)
+  MAX_ITER: 104000
+  WARMUP_ITERS: 400
+  CHECKPOINT_PERIOD: 12000
+  LOSS_WEIGHT: 0.2
+
+DATALOADER:
+    NUM_WORKERS: 8  # Depends on the available memory
